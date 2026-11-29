@@ -36,8 +36,9 @@ word_times.py -> check_audio.py -> contact sheet -> MP4.**
 
 **Done means:** `motion_comic.py plan.json --check` passes; `check_audio.py` reports no PROBLEM
 except a one-word line you have tested alone (below); the contact sheet is opened and every
-framing is clean; a frame from the middle of every line and one just after every word-anchored
-gag have been looked at; `final.mp4` reports about -14 LUFS and its audio and video durations match.
+framing is clean; a frame from the middle of every line, one just after every word-anchored
+gag and one of every title card once it settles have been looked at; `final.mp4` reports about
+-14 LUFS and its audio and video durations match.
 
 **The one rule: anchor everything to lines and words, never to seconds.** A shot belongs to a
 line; a cut, effect or sound inside a line names a word of it (`"at": "burst"`). Then a new
@@ -101,7 +102,7 @@ python $T/word_times.py plan.json --asr-dir <sherpa zipformer folder>          #
 python $T/check_audio.py plan.json --asr-dir <sherpa zipformer folder>
 python $T/motion_comic.py plan.json --contact-sheet                            # final_contact.png
 python $T/motion_comic.py plan.json --clip 60 75
-python $T/motion_comic.py plan.json                                            # final.mp4 + .srt, chapters
+python $T/motion_comic.py plan.json                                            # final.mp4 + .srt, chapters, final.shots.json
 ```
 With `"audio": "narration_fx.wav", "timestamps": "labels_fx.txt", "words": "words.json"` in the plan.
 

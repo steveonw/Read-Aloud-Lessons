@@ -2,9 +2,9 @@
 """Motion comic: painted panels + multi-voice narration -> MP4 with moving shots, effects, music.
 
   python motion_comic.py plan.json --check            # lint (run before narrating)
-  python motion_comic.py plan.json --contact-sheet    # every shot's start/end framing
+  python motion_comic.py plan.json --contact-sheet    # every shot's start/end framing, drawn cards settled
   python motion_comic.py plan.json --clip 60 75       # quick check with real audio
-  python motion_comic.py plan.json                    # final.mp4 (+ .srt, chapters)
+  python motion_comic.py plan.json                    # final.mp4 (+ .srt, chapters, .shots.json shot times)
 
 Everything is anchored to LINES and WORDS, never to clock times, so new narration (another
 voice, a retake, a rewritten line) re-times every cut, effect and music cue automatically.
@@ -439,7 +439,9 @@ def main():
     if a.contact_sheet:
         tl_shots = [sh for *_, ln in flat_lines(plan) for sh in all_shots(ln)]; tiles = []
         for i, sh in enumerate(tl_shots):
-            if sh.get('card'): continue
+            if sh.get('card'):          # drawn card: one tile, after its opening jitter has settled
+                th = pics.card(sh['card'], 2.0).resize((320, 180))
+                ImageDraw.Draw(th).text((4, 2), f'{i + 1} card', font=font(16), fill='yellow', stroke_width=2, stroke_fill='black'); tiles.append(th); continue
             s = dict(sh, path=base / plan.get('images', {}).get(sh['image'], sh['image']))
             for key in ('from', 'to'):
                 cam = s.get(key, s.get('from', [.5, .5, 1]))
@@ -477,6 +479,9 @@ def main():
         got = mux(gain)
         if abs(got + 14) > 0.5: got = mux(gain - 14 - got)       # one correction pass
         print(f'loudness {got:.1f} LUFS')
+    # shot times as rendered (seconds into this file), for trailer_verify.py's title check
+    out.with_suffix('.shots.json').write_text(json.dumps({'xf': XF, 'fps': fps, 'shots': [
+        dict({k: v for k, v in s.items() if k != 'path'}, t0=round(s['t0'] - t0, 3), t1=round(min(s['t1'], t1) - t0, 3)) for s in shots]}, indent=1))
     print(f'wrote {out} ({t1 - t0:.1f}s of {tl.total:.1f}s; {len(shots)} shots, {len(fx)} effects, {len(sfx)} sounds)')
 
 
