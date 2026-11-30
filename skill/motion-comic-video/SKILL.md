@@ -110,6 +110,9 @@ With `"audio": "narration_fx.wav", "timestamps": "labels_fx.txt", "words": "word
 - `check_audio.py` reads the plan's audio and timestamps, so it checks the trimmed, coloured
   narration. A one-word line ("Oh?") can fail in context although it is clear alone: voice it by
   itself and transcribe it before respelling anything.
+- Anchor words match the recognizer's words exactly first, and only loosely (75% alike) when the
+  recognizer misheard them. Before that rule, "arriving" matched an earlier "driving" and fired a cut
+  1.5 s early with no warning (found on a 30-second parody ad).
 - The renderer prints a note for any anchor word the recognizer did not hear; that cue is then
   placed from the word's position in the sentence, which is close but not exact. Look at those frames.
 - Pull frames with `ffmpeg -nostdin -ss T -i final.mp4 -frames:v 1 f.png` (in a shell loop,
