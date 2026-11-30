@@ -156,7 +156,8 @@ class Timeline:
         if not w: return s0 + off
         target = norm(w)
         if self.words and self.words[k]:
-            hits = [t0 for ww, t0, _ in self.words[k] if difflib.SequenceMatcher(None, norm(ww), target).ratio() >= 0.75]
+            exact = [t0 for ww, t0, _ in self.words[k] if norm(ww) == target]
+            hits = exact if len(exact) >= n else [t0 for ww, t0, _ in self.words[k] if difflib.SequenceMatcher(None, norm(ww), target).ratio() >= 0.75]
             if len(hits) >= n: return hits[n - 1] + off
         toks = norm(self.lines[k][3]['text']).split(); pos = [i for i, t in enumerate(toks) if t == target]
         if len(pos) < n: sys.exit(f'anchor "{at}" not in line {k + 1}')
